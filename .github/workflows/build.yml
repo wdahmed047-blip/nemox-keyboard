@@ -3,6 +3,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -23,12 +26,14 @@ jobs:
         run: gradle assembleDebug --no-daemon --stacktrace
       - name: APK size
         run: ls -l app/build/outputs/apk/debug/
-      - name: Emit APK base64
-        run: |
-          echo "B64_START"
-          base64 -w0 app/build/outputs/apk/debug/*.apk | fold -w 2000
-          echo "B64_END"
       - uses: actions/upload-artifact@v4
         with:
           name: NemoxKeyboard-apk
           path: app/build/outputs/apk/debug/*.apk
+      - name: Publish release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
+          cp "$APK" NemoxKeyboard-v1.0.apk
+          gh release create v1.0 NemoxKeyboard-v1.0.apk --title "Nemox Keyboard v1.0" --notes "Debug APK build of the Nemox Keyboard project." || gh release upload v1.0 NemoxKeyboard-v1.0.apk --clobber
