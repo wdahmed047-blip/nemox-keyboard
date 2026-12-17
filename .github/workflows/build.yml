@@ -24,8 +24,10 @@ jobs:
           gradle-version: '8.7'
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon --stacktrace
-      - name: APK size
-        run: ls -l app/build/outputs/apk/debug/
+      - name: Inspect APK
+        run: |
+          ls -l app/build/outputs/apk/debug/
+          unzip -l app/build/outputs/apk/debug/*.apk
       - uses: actions/upload-artifact@v4
         with:
           name: NemoxKeyboard-apk
